@@ -5,14 +5,14 @@ services:
     cap_add:
       - SYS_ADMIN
     devices:
-      /dev/fuse:/dev/fuse
+      - /dev/fuse:/dev/fuse
     volumes:
       - '${APP_DATA_DIR}/data:/var/lib/zerobyte'
       - '${ZEROBYTE_BACKUP_PATH}:/data:ro'
       - '/etc/localtime:/etc/localtime:ro'
     environment:
       - 'TZ=${TZ}'
-      - 'BASE_URL=${APP_PROTOCOL}://${APP_DOMAIN}'
+      - 'BASE_URL=${APP_PROTOCOL}://${APP_LOCAL_DOMAIN}'
       - 'APP_SECRET=${APP_SECRET}'
     x-runtipi:
       internal_port: 4096
