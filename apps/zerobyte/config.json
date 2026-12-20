@@ -1,39 +1,45 @@
 {
   "name": "Zerobyte",
-  "id": "zerobyte",
   "available": true,
-  "short_desc": "Backup automation for self-hosters.",
-  "author": "nicotsx",
-  "port": 8929,
-  "categories": [
-    "utilities"
-  ],
-  "description": "Zerobyte is a backup automation tool that helps you save your data across multiple storage backends. Built on top of Restic, it provides an modern web interface to schedule, manage, and monitor encrypted backups of your remote storage.",
-  "tipi_version": 34,
-  "version": "v0.46.0",
-  "source": "https://github.com/nicotsx/zerobyte",
+  "port": 6874,
   "exposable": true,
-  "supported_architectures": [
-    "arm64",
-    "amd64"
-  ],
-  "created_at": 1764341309733,
-  "updated_at": 1796447400446,
   "dynamic_config": true,
+  "id": "zerobyte",
+  "tipi_version": 10,
+  "version": "v0.46.0",
+  "categories": ["utilities"],
+  "short_desc": "Backup automation for self-hosters, built on top of Restic.",
+  "description": "Zerobyte is a backup automation tool with a web interface to schedule, manage, monitor, and restore encrypted backups across local and remote storage backends.",
+  "author": "nicotsx",
+  "source": "https://github.com/nicotsx/zerobyte",
+  "website": "https://zerobyte.app",
   "form_fields": [
     {
       "type": "random",
-      "label": "Zerobyte App Secret",
-      "min": 32,
-      "env_variable": "ZEROBYTE_APP_SECRET"
+      "label": "APP_SECRET",
+      "required": true,
+      "env_variable": "APP_SECRET",
+      "encoding": "hex"
     },
     {
-      "type": "url",
-      "label": "Zerobyte Base URL",
-      "placeholder": "http://zerobyte.example.com:5847",
+      "type": "text",
+      "label": "Timezone",
+      "hint": "Timezone used for scheduling, for example Europe/Paris.",
       "required": true,
-      "env_variable": "ZEROBYTE_BASE_URL"
+      "default": "Europe/Paris",
+      "env_variable": "TZ"
+    },
+    {
+      "type": "text",
+      "label": "Host path to back up",
+      "hint": "Absolute path on the host that will be mounted read-only into the container.",
+      "required": true,
+      "placeholder": "/mnt/data",
+      "env_variable": "ZEROBYTE_BACKUP_PATH"
     }
   ],
-  "$schema": "https://schemas.runtipi.io/app-info.json"
+  "supported_architectures": ["arm64", "amd64"],
+  "created_at": 1782856726804,
+  "updated_at": 1796008337645,
+  "min_tipi_version": "4.5.0"
 }

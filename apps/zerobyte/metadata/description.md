@@ -1,245 +1,51 @@
-# Zerobyte
+# Zerobyte — Installation Note
 
-Powerful backup automation for your remote storage. Encrypt, compress, and protect your data with ease.
+## Post-installation step
 
-![Preview](https://github.com/nicotsx/zerobyte/blob/main/screenshots/backup-details.webp?raw=true)
+After the first launch, it is necessary to finish the initial setup in Zerobyte’s web interface. The folder to mount must be configured in the app settings during installation in Runtipi.
 
-> Warning ⚠️: Before installing, make sure to create the data directory with `mkdir -p /var/lib/zerobyte`.
+In simplified installation mode, Zerobyte can only back up directories that are already mounted into the container. So if the host path `/opt/runtipi` is mounted as `/data`, you must select `/data` inside Zerobyte, not `/opt/runtipi`.
 
-## Intro
+This mode improves security by removing remote-mount privileges, but it does not allow mounting NFS, SMB, WebDAV, or SFTP shares from inside the app.
 
-Zerobyte is a backup automation tool that helps you save your data across multiple storage backends. Built on top of Restic, it provides an modern web interface to schedule, manage, and monitor encrypted backups of your remote storage.
+## Étape après l’installation
 
-### Features
+Après le premier lancement, il est nécessaire de terminer la configuration initiale dans l’interface web de Zerobyte. Le dossier à monter doit être configuré dans les paramètres de l’application lors de son installation dans Runtipi.
 
-- &nbsp; **Automated backups** with encryption, compression and retention policies powered by Restic
-- &nbsp; **Flexible scheduling** For automated backup jobs with fine-grained retention policies
-- &nbsp; **End-to-end encryption** ensuring your data is always protected
-- &nbsp; **Multi-protocol support**: Backup from NFS, SMB, WebDAV, or local directories
+En mode d’installation simplifié, Zerobyte ne peut sauvegarder que les dossiers déjà montés dans le conteneur. Ainsi, si le chemin hôte `/opt/runtipi` est monté comme `/data`, il faut sélectionner `/data` dans Zerobyte, et non `/opt/runtipi`.
 
-## Adding your first volume
+Ce mode améliore la sécurité en supprimant les privilèges de montage distant, mais il ne permet pas de monter des partages NFS, SMB, WebDAV ou SFTP depuis l’application.
 
-Zerobyte supports multiple volume backends including NFS, SMB, WebDAV, and local directories. A volume represents the source data you want to back up and monitor.
+## English Description
 
-To add your first volume, navigate to the "Volumes" section in the web interface and click on "Create volume". Fill in the required details such as volume name, type, and connection settings.
+Zerobyte is a backup automation platform built on Restic with a web interface that simplifies backup management for self-hosted environments.
 
-If you want to track a local directory on the same server where Zerobyte is running, you'll first need to mount that directory into the Zerobyte container. You can do this by adding a volume mapping in your `docker-compose.yml` file. For example, to mount `/path/to/your/directory` from the host to `/mydata` in the container, you would add the following line under the `volumes` section:
+In simplified installation mode, it supports directories already mounted into the container while still supporting repository targets such as local storage, S3, GCS, Azure, and rclone-compatible backends.
 
-```diff
-services:
-  zerobyte:
-    image: ghcr.io/nicotsx/zerobyte:v0.13
-    container_name: zerobyte
-    restart: unless-stopped
-    cap_add:
-      - SYS_ADMIN
-    ports:
-      - "4096:4096"
-    devices:
-      - /dev/fuse:/dev/fuse
-    environment:
-      - TZ=Europe/Paris
-    volumes:
-      - /etc/localtime:/etc/localtime:ro
-      - /var/lib/zerobyte:/var/lib/zerobyte
-+     - /path/to/your/directory:/mydata
-```
+This reduced-privilege deployment improves security because it removes the extra permissions needed for remote share mounting from inside the container.
 
-After updating the `docker-compose.yml` file, restart the Zerobyte container to apply the changes:
+## Key Features
 
-```bash
-docker compose down
-docker compose up -d
-```
+- Automated backups with encryption, compression, and retention policies.
+- Flexible scheduling for recurring backup jobs.
+- Support for locally mounted directories as backup sources in simplified mode.
+- Repository support for local storage, S3, GCS, Azure, and rclone backends.
+- Snapshot browsing and restore directly from the web interface.
+- Clean web UI designed for practical self-hosted backup workflows.
 
-Now, when adding a new volume in the Zerobyte web interface, you can select "Directory" as the volume type and search for your mounted path (e.g., `/mydata`) as the source path.
+## Description Française
 
-![Preview](https://github.com/nicotsx/zerobyte/blob/main/screenshots/add-volume.png?raw=true)
+Zerobyte est une plateforme d’automatisation des sauvegardes basée sur Restic, avec une interface web qui simplifie la gestion des sauvegardes dans un environnement auto-hébergé.
 
-## Creating a repository
+En mode d’installation simplifié, elle prend en charge les dossiers déjà montés dans le conteneur tout en conservant la compatibilité avec des dépôts de sauvegarde locaux, S3, GCS, Azure et les backends compatibles rclone.
 
-A repository is where your backups will be securely stored encrypted. Zerobyte supports multiple storage backends for your backup repositories:
+Ce déploiement à privilèges réduits améliore la sécurité, car il supprime les permissions supplémentaires normalement requises pour monter des partages distants depuis le conteneur.
 
-- **Local directories** - Store backups on local disk at `/var/lib/zerobyte/repositories/<repository-name>`
-- **S3-compatible storage** - Amazon S3, MinIO, Wasabi, DigitalOcean Spaces, etc.
-- **Google Cloud Storage** - Google's cloud storage service
-- **Azure Blob Storage** - Microsoft Azure storage
-- **rclone remotes** - 40+ cloud storage providers via rclone (see below)
+## Fonctionnalités principales
 
-Repositories are optimized for storage efficiency and data integrity, leveraging Restic's deduplication and encryption features.
-
-To create a repository, navigate to the "Repositories" section in the web interface and click on "Create repository". Fill in the required details such as repository name, type, and connection settings.
-
-### Using rclone for cloud storage
-
-Zerobyte can use [rclone](https://rclone.org/) to support 40+ cloud storage providers including Google Drive, Dropbox, OneDrive, Box, pCloud, Mega, and many more. This gives you the flexibility to store your backups on virtually any cloud storage service.
-
-**Setup instructions:**
-
-1. **Install rclone on your host system** (if not already installed):
-
-   ```bash
-   curl https://rclone.org/install.sh | sudo bash
-   ```
-
-2. **Configure your cloud storage remote** using rclone's interactive config:
-
-   ```bash
-   rclone config
-   ```
-
-   Follow the prompts to set up your cloud storage provider. For OAuth providers (Google Drive, Dropbox, etc.), rclone will guide you through the authentication flow.
-
-3. **Verify your remote is configured**:
-
-   ```bash
-   rclone listremotes
-   ```
-
-4. **Mount the rclone config into the Zerobyte container** by updating your `docker-compose.yml`:
-
-   ```diff
-   services:
-     zerobyte:
-       image: ghcr.io/nicotsx/zerobyte:v0.13
-       container_name: zerobyte
-       restart: unless-stopped
-       cap_add:
-         - SYS_ADMIN
-       ports:
-         - "4096:4096"
-       devices:
-         - /dev/fuse:/dev/fuse
-       environment:
-         - TZ=Europe/Paris
-       volumes:
-         - /etc/localtime:/etc/localtime:ro
-         - /var/lib/zerobyte:/var/lib/zerobyte
-   +     - ~/.config/rclone:/root/.config/rclone
-   ```
-
-5. **Restart the Zerobyte container**:
-
-   ```bash
-   docker compose down
-   docker compose up -d
-   ```
-
-6. **Create a repository** in Zerobyte:
-   - Select "rclone" as the repository type
-   - Choose your configured remote from the dropdown
-   - Specify the path within your remote (e.g., `backups/zerobyte`)
-
-For a complete list of supported providers, see the [rclone documentation](https://rclone.org/).
-
-## Your first backup job
-
-Once you have added a volume and created a repository, you can create your first backup job. A backup job defines the schedule and parameters for backing up a specific volume to a designated repository.
-
-When creating a backup job, you can specify the following settings:
-
-- **Schedule**: Define how often the backup should run (e.g., daily, weekly)
-- **Retention Policy**: Set rules for how long backups should be retained (e.g., keep daily backups for 7 days, weekly backups for 4 weeks)
-- **Paths**: Specify which files or directories to include in the backup
-
-After configuring the backup job, save it and Zerobyte will automatically execute the backup according to the defined schedule.
-You can monitor the progress and status of your backup jobs in the "Backups" section of the web interface.
-
-![Preview](https://github.com/nicotsx/zerobyte/blob/main/screenshots/backups-list.png?raw=true)
-
-## Restoring data
-
-Zerobyte allows you to easily restore your data from backups. To restore data, navigate to the "Backups" section and select the backup job from which you want to restore data. You can then choose a specific backup snapshot and select the files or directories you wish to restore. The data you select will be restored to their original location.
-
-![Preview](https://github.com/nicotsx/zerobyte/blob/main/screenshots/restoring.png?raw=true)
-
-## Propagating mounts to host
-
-Zerobyte is capable of propagating mounted volumes from within the container to the host system. This is particularly useful when you want to access the mounted data directly from the host to use it with other applications or services.
-
-In order to enable this feature, you need to change your bind mount `/var/lib/zerobyte` to use the `:rshared` flag. Here is an example of how to set this up in your `docker-compose.yml` file:
-
-```diff
-services:
-  zerobyte:
-    image: ghcr.io/nicotsx/zerobyte:v0.13
-    container_name: zerobyte
-    restart: unless-stopped
-    ports:
-      - "4096:4096"
-    devices:
-      - /dev/fuse:/dev/fuse
-    environment:
-      - TZ=Europe/Paris
-    volumes:
-      - /etc/localtime:/etc/localtime:ro
--     - /var/lib/zerobyte:/var/lib/zerobyte
-+     - /var/lib/zerobyte:/var/lib/zerobyte:rshared
-```
-
-Restart the Zerobyte container to apply the changes:
-
-```bash
-docker compose down
-docker compose up -d
-```
-
-## Docker plugin
-
-Zerobyte can also be used as a Docker volume plugin, allowing you to mount your volumes directly into other Docker containers. This enables seamless integration with your containerized applications.
-
-In order to enable this feature, you need to run Zerobyte with several items shared from the host. Here is an example of how to set this up in your `docker-compose.yml` file:
-
-```diff
-services:
-  zerobyte:
-    image: ghcr.io/nicotsx/zerobyte:v0.13
-    container_name: zerobyte
-    restart: unless-stopped
-    cap_add:
-      - SYS_ADMIN
-    ports:
-      - "4096:4096"
-    devices:
-      - /dev/fuse:/dev/fuse
-    environment:
-      - TZ=Europe/Paris
-    volumes:
-      - /etc/localtime:/etc/localtime:ro
--     - /var/lib/zerobyte:/var/lib/zerobyte
-+     - /var/lib/zerobyte:/var/lib/zerobyte:rshared
-+     - /run/docker/plugins:/run/docker/plugins
-+     - /var/run/docker.sock:/var/run/docker.sock
-```
-
-Restart the Zerobyte container to apply the changes:
-
-```bash
-docker compose down
-docker compose up -d
-```
-
-Your Zerobyte volumes will now be available as Docker volumes that you can mount into other containers using the `--volume` flag:
-
-```bash
-docker run -v zb-abc12:/path/in/container nginx:latest
-```
-
-Or using Docker Compose:
-
-```yaml
-services:
-  myservice:
-    image: nginx:latest
-    volumes:
-      - zb-abc12:/path/in/container
-volumes:
-  zb-abc12:
-    external: true
-```
-
-The volume name format is `zb-<short-id>` where `<short-id>` is the unique identifier shown on the volume's Docker tab in Zerobyte. This short ID remains stable even if you rename the volume. You can verify that the volume is available by running:
-
-```bash
-docker volume ls
-```
+- Sauvegardes automatiques avec chiffrement, compression et politiques de rétention.
+- Planification flexible des tâches de sauvegarde.
+- Prise en charge des dossiers locaux déjà montés dans le conteneur en mode simplifié.
+- Compatibilité des dépôts avec le stockage local, S3, GCS, Azure et les backends rclone.
+- Navigation dans les snapshots et restauration directement depuis l’interface web.
+- Interface web claire pensée pour des sauvegardes auto-hébergées concrètes et simples à gérer.
